@@ -1,9 +1,11 @@
 import axios from "axios";
 
-const apiBaseUrl = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
+const rawBaseUrl = (import.meta.env.VITE_API_URL || "http://localhost:3000").trim();
+const apiBaseUrl = rawBaseUrl.replace(/\/+$/, "").replace(/\/api$/i, "");
 
 const api = axios.create({
   baseURL: apiBaseUrl,
+  timeout: 60000,
   headers: { "Content-Type": "application/json" }
 });
 
@@ -53,8 +55,25 @@ export const trackAPI = {
 };
 
 export function getErrorMessage(error) {
-  return error.response?.data?.message || error.response?.data?.error ||
-    error.message || "Something went wrong. Please try again.";
+  if (error.code === "ECONNABORTED") {
+    return "Request timed out. Please wait a moment and try again.";
+  }
+  if (!error.response) {
+    return "Unable to reach the server. Check your network connection and backend URL configuration.";
+  }
+  const data = error.response.data;
+  if (data && typeof data === "object") {
+    if (data.errors && typeof data.errors === "object") {
+      const firstError = Object.values(data.errors).find((item) => item?.message);
+      if (firstError?.message) return firstError.message;
+    }
+    if (data.message) return data.message;
+    if (data.error) return data.error;
+  }
+  if (error.response.status === 404) {
+    return "API endpoint not found (404). Verify that VITE_API_URL points to the deployed backend service.";
+  }
+  return error.message || "Something went wrong. Please try again.";
 }
 
 export function getLocalDate() {
