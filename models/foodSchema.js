@@ -18,7 +18,7 @@ let foodSchema = mongoose.Schema({
     servingSize:{
         type:Number,
         required:[true,"servingSize is mandatory"],
-        default:"100"
+        default:100
     },
     servingUnit:{
         type:String,

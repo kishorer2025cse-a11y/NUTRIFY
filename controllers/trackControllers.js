@@ -41,7 +41,7 @@ const myTrackDate = async(req,res)=>{
     const stringDate = formatDate(userDate);
     try{
         const data = await trackModel.find({userId:id,date:stringDate})
-            .populate('userId')
+            .populate('userId', 'name email role')
             .populate('foodId');
         return res.status(200).json(data);
     }

@@ -1,7 +1,9 @@
 import axios from "axios";
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/+$/, "");
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
+  baseURL: apiBaseUrl,
   headers: { "Content-Type": "application/json" }
 });
 
@@ -11,15 +13,37 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error.response?.status;
+    const url = error.config?.url || "";
+    const isAuthAttempt =
+      url.includes("/api/users/login") ||
+      url.includes("/api/users/register") ||
+      url.includes("/api/users/change-password");
+
+    if (status === 401 && !isAuthAttempt) {
+      localStorage.removeItem("nutrify_token");
+      localStorage.removeItem("nutrify_user");
+      window.dispatchEvent(new Event("nutrify:unauthorized"));
+    }
+    return Promise.reject(error);
+  }
+);
+
 export const userAPI = {
   register: (data) => api.post("/api/users/register", data),
-  login: (data) => api.post("/api/users/login", data)
+  login: (data) => api.post("/api/users/login", data),
+  changePassword: (data) => api.post("/api/users/change-password", data)
 };
 
 export const foodAPI = {
   getAll: () => api.get("/api/foods/foods"),
   search: (name) => api.get(`/api/foods/search/${encodeURIComponent(name)}`),
-  add: (data) => api.post("/api/foods/addNewfood", data)
+  add: (data) => api.post("/api/foods/addNewfood", data),
+  update: (id, data) => api.put(`/api/foods/${id}`, data),
+  remove: (id) => api.delete(`/api/foods/${id}`)
 };
 
 export const trackAPI = {

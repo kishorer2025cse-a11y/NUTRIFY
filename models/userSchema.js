@@ -36,7 +36,12 @@ let userSchema = mongoose.Schema({
     role:{
         type:String,
         required:[true,"role field is mandatory"],
-        enum:["user","admin"]
+        enum:["user","admin"],
+        default:"user"
+    },
+    mustChangePassword:{
+        type:Boolean,
+        default:false
     }
 },{timestamps:true})
 

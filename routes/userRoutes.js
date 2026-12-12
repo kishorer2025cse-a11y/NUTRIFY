@@ -1,11 +1,12 @@
 const express = require('express');
+const router = express.Router();
 
-const router = express.Router()
+const { Login, Register, ChangePassword } = require('../controllers/userControllers');
+const rateLimit = require('../middlewares/rateLimiter');
+const { middleware } = require('../middlewares/Authmiddleware');
 
-const{Login,Register}= require('../controllers/userControllers');
-const rateLimit = require('../middlewares/rateLimiter')
-
-router.post("/login",rateLimit,Login)
-router.post("/register",rateLimit,Register)
+router.post('/login', rateLimit, Login);
+router.post('/register', rateLimit, Register);
+router.post('/change-password', middleware, ChangePassword);
 
 module.exports = router;

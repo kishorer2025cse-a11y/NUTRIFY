@@ -18,18 +18,19 @@ function Protected({ children, adminOnly = false }) {
 
 export default function App() {
   const { user } = useAuth();
+  const homePath = user?.role === "admin" ? "/admin" : "/";
 
   return (
     <Routes>
-      <Route path="/login" element={user ? <Navigate to="/" /> : <Login />} />
-      <Route path="/register" element={user ? <Navigate to="/" /> : <Register />} />
+      <Route path="/login" element={user ? <Navigate to={homePath} replace /> : <Login />} />
+      <Route path="/register" element={user ? <Navigate to={homePath} replace /> : <Register />} />
       <Route path="/" element={<Protected><Layout /></Protected>}>
         <Route index element={<Dashboard />} />
         <Route path="foods" element={<Foods />} />
         <Route path="track" element={<MyTrack />} />
         <Route path="admin" element={<Protected adminOnly><Admin /></Protected>} />
       </Route>
-      <Route path="*" element={<Navigate to={user ? "/" : "/login"} replace />} />
+      <Route path="*" element={<Navigate to={user ? homePath : "/login"} replace />} />
     </Routes>
   );
 }

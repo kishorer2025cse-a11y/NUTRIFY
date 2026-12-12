@@ -1,2 +1,9 @@
 node_modules/
 .env
+.env.*
+!.env.example
+nutrify-frontend/.env
+nutrify-frontend/.env.*
+!nutrify-frontend/.env.example
+nutrify-frontend/node_modules/
+nutrify-frontend/dist/

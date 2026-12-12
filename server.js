@@ -5,10 +5,12 @@ require('dotenv').config();
 
 const app = require('./app');
 const connectDb = require('./config/db');
+const seedAdmin = require('./config/seedAdmin');
 
 const startServer = async () => {
     try {
         await connectDb();
+        await seedAdmin();
 
         const port = process.env.PORT || 3000;
 
@@ -17,9 +19,9 @@ const startServer = async () => {
         });
     }
     catch (err) {
-        console.log(err);
+        console.error('Server startup failed:', err.message);
         process.exit(1);
     }
 };
 
-startServer();    
+startServer();

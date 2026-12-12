@@ -11,6 +11,15 @@ const connectDb = async()=>{
     catch(err)
     {
         console.error('Failed to connect to MongoDB:', err.message);
+        if (err.syscall === 'querySrv') {
+            console.error(
+                'MongoDB Atlas DNS lookup failed. Check whether outbound DNS is allowed and whether the MONGO_URI cluster hostname is correct.'
+            );
+        } else if (err.name === 'MongooseServerSelectionError') {
+            console.error(
+                'Check that your MongoDB Atlas cluster is available, this machine IP is allowed in Atlas Network Access, and outbound TCP port 27017 is not blocked.'
+            );
+        }
         throw err;
     }
 }
